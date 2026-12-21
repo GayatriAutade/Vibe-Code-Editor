@@ -53,26 +53,19 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           },
         });
         if (!existingAccount) {
-          await db.user.create({
+          await db.account.create({
             data: {
-              name: user.name,
-              email: user.email!,
-              image: user.image,
-
-              accounts: {
-                create: {
-                  type: account.type,
-                  provider: account.provider,
-                  providerAccountId: account.providerAccountId,
-                  access_token: account.access_token,
-                  refresh_token: account.refresh_token,
-                  expires_at: account.expires_at,
-                  token_type: account.token_type,
-                  scope: account.scope,
-                  id_token: account.id_token,
-                  session_state: sessionState,
-                },
-              },
+              userId: existingUser.id,
+              type: account.type,
+              provider: account.provider,
+              providerAccountId: account.providerAccountId,
+              access_token: account.access_token,
+              refresh_token: account.refresh_token,
+              expires_at: account.expires_at,
+              token_type: account.token_type,
+              scope: account.scope,
+              id_token: account.id_token,
+              session_state: sessionState,
             },
           });
         }
@@ -101,6 +94,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     },
   },
   secret: process.env.AUTH_SECRET,
+  session: { strategy: "jwt" },
   adapter: PrismaAdapter(db),
   ...authConfig,
 });
